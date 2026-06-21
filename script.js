@@ -57,6 +57,49 @@
   });
 })();
 
+// Cookie consent banner — only technically necessary cookies are used,
+// so this records the visitor's choice and dismisses the notice.
+(function () {
+  const banner = document.getElementById("cookieBanner");
+  if (!banner) return;
+
+  const STORAGE_KEY = "gomacon-cookie-consent";
+
+  let stored = null;
+  try {
+    stored = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    stored = null;
+  }
+
+  // Already decided → keep the banner hidden.
+  if (stored === "all" || stored === "necessary") return;
+
+  banner.hidden = false;
+  // Next frame so the slide-in transition can run.
+  requestAnimationFrame(() => banner.classList.add("is-visible"));
+
+  const decide = (choice) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, choice);
+    } catch (e) {
+      /* storage blocked – just dismiss for this session */
+    }
+    banner.classList.remove("is-visible");
+    banner.addEventListener(
+      "transitionend",
+      () => {
+        banner.hidden = true;
+      },
+      { once: true }
+    );
+  };
+
+  banner.querySelectorAll("[data-cookie]").forEach((btn) => {
+    btn.addEventListener("click", () => decide(btn.getAttribute("data-cookie")));
+  });
+})();
+
 // Smooth-scroll offset for the sticky header on anchor clicks.
 (function () {
   const header = document.querySelector(".site-header");
